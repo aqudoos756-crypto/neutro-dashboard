@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaDash – Distributor Report</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    /* ── Filter bar ── */
+    .filter-bar {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .filter-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #94a3b8;
+    }
+    .filter-select {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1.5px solid #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      background: #f8fafc;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-color: #f8fafc;
+      padding-right: 32px;
+    }
+    .filter-select:focus { border-color: #1a56db; background-color: #fff; }
+
+    .filter-search {
+      padding: 9px 34px 9px 36px;
+      border-radius: 9px;
+      border: 1.5px solid #e2e8f0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1e293b;
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .filter-search:focus { border-color: #1a56db; background-color: #fff; }
+    .filter-search::placeholder { color: #94a3b8; font-weight: 400; }
+    .search-wrap { position: relative; }
+    .search-icon { position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:14px;pointer-events:none; }
+    .search-clear { position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:0;line-height:1;display:none; }
+    .search-clear:hover { color:#ef4444; }
+    .no-results { text-align:center;padding:40px 20px;color:#94a3b8;font-size:14px;font-weight:500; }
+
+    /* ── Summary KPI strip ── */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi-strip-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-strip-label { font-size: 11px; color: #94a3b8; font-weight: 600; margin-bottom: 5px; }
+    .kpi-strip-val   { font-size: 18px; font-weight: 800; color: #1e293b; }
+    .kpi-strip-sub   { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    /* ── Distributor table ── */
+    .dist-table-wrap {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .dist-table-head {
+      padding: 14px 20px;
+      border-bottom: 1.5px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .dist-table-title { font-size: 15px; font-weight: 700; color: #1e293b; }
+    .dist-table-sub   { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+    table.dist-tbl { width: 100%; border-collapse: collapse; }
+    table.dist-tbl thead th {
+      padding: 11px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      background: #f8fafc;
+      border-bottom: 1.5px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    table.dist-tbl thead th.text-right { text-align: right; }
+    table.dist-tbl tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.13s;
+    }
+    table.dist-tbl tbody tr:last-child { border-bottom: none; }
+    table.dist-tbl tbody tr:hover { background: #f8fafc; }
+    table.dist-tbl tbody tr.active { background: #eff6ff; }
+    table.dist-tbl tbody tr.sku-row { cursor: default; }
+    table.dist-tbl tbody tr.sku-row:hover { background: transparent; }
+    table.dist-tbl td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #1e293b;
+      vertical-align: middle;
+    }
+    table.dist-tbl td.text-right { text-align: right; }
+    table.dist-tbl td.text-mono  { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12.5px; }
+
+    .dist-row-name  { font-weight: 700; color: #1e293b; }
+    .dist-row-team  { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .expand-btn {
+      width: 26px; height: 26px; border-radius: 6px;
+      border: 1.5px solid #e2e8f0; background: #fff;
+      color: #64748b; font-size: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; flex-shrink: 0;
+    }
+    .expand-btn:hover { border-color: #1a56db; color: #1a56db; background: #eff6ff; }
+    .expand-btn.open  { background: #1a56db; border-color: #1a56db; color: #fff; }
+
+    /* ── Inline SKU expansion row ── */
+    .sku-expand-row { display: none; }
+    .sku-expand-row.open { display: table-row; }
+    .sku-expand-cell {
+      padding: 0 !important;
+      border-bottom: 2px solid #1a56db !important;
+    }
+    .sku-expand-inner {
+      border-top: 2px solid #1a56db;
+      background: #f8fafc;
+    }
+    .sku-expand-header {
+      background: linear-gradient(135deg, #1a56db 0%, #0ea5e9 100%);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .sku-expand-header h4 { font-size: 15px; font-weight: 800; color: #fff; margin: 0; flex: 1; }
+    .sku-expand-header p  { font-size: 11px; color: rgba(255,255,255,0.75); margin: 0; }
+    .sku-stat-row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .sku-stat { text-align: center; }
+    .sku-stat-val   { font-size: 14px; font-weight: 800; color: #fff; }
+    .sku-stat-label { font-size: 10px; color: rgba(255,255,255,0.7); text-transform: uppercase; }
+
+    .sku-charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .sku-chart-box { padding: 18px 20px; }
+    .sku-chart-box:first-child { border-right: 1px solid #e2e8f0; }
+    .sku-chart-title { font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 12px; }
+
+    table.sku-tbl { width: 100%; border-collapse: collapse; }
+    table.sku-tbl thead th {
+      padding: 9px 14px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    table.sku-tbl thead th.text-right { text-align: right; }
+    table.sku-tbl td {
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #1e293b;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    table.sku-tbl tr:last-child td { border-bottom: none; }
+    table.sku-tbl td.text-right { text-align: right; }
+    table.sku-tbl td.text-mono  { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; }
+
+    .ret-rate { font-size: 10px; margin-left: 4px; }
+
+    /* ── Detail KPI grid inside expansion ── */
+    .detail-kpi-grid {
+      display: grid; grid-template-columns: repeat(6,1fr);
+      gap: 0; border-bottom: 1px solid #e2e8f0;
+    }
+    .detail-kpi { padding:16px 18px; border-right:1px solid #e2e8f0; background:#fff; }
+    .detail-kpi:last-child { border-right:none; }
+    .detail-kpi-label { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;margin-bottom:5px; }
+    .detail-kpi-val   { font-size:16px;font-weight:800;color:#1e293b; }
+    .detail-kpi-sub   { font-size:10px;color:#94a3b8;margin-top:2px; }
+
+    /* ── SKU search inside panel ── */
+    .sku-search-bar { padding:12px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:12px;background:#fff; }
+    .sku-search-wrap { position:relative;flex:1; }
+    .sku-search-input { width:100%;box-sizing:border-box;padding:7px 12px 7px 32px;border-radius:8px;border:1.5px solid #e2e8f0;font-size:12px;color:#1e293b;background:#f8fafc;outline:none;transition:border-color 0.15s; }
+    .sku-search-input:focus { border-color:#1a56db; }
+    .sku-search-icon { position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:12px;pointer-events:none; }
+    .sku-count-badge { font-size:11px;color:#64748b;white-space:nowrap;font-weight:600; }
+
+    @media (max-width: 768px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .sku-charts-row { grid-template-columns: 1fr; }
+      .sku-chart-box:first-child { border-right: none; border-bottom: 1px solid #e2e8f0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="sidebar-mount"></div>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">Distributor Sale Report</div>
+      <div class="topbar-sub">Team-wise distributor performance · Net Value, Units &amp; Returns</div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge-pill" id="badge-teams">🏷️ 11 Teams</span>
+      <span class="badge-pill" id="badge-dist">🚚 75 Distributors</span>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <div class="filter-label">Team</div>
+        <select class="filter-select" id="team-select" onchange="onTeamChange()">
+          <option value="ALL">— All Teams —</option>
+        </select>
+      </div>
+      <div class="filter-group" style="flex:2;min-width:220px">
+        <div class="filter-label">Search Distributor</div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="filter-search" id="dist-search"
+            placeholder="Type distributor name…"
+            oninput="onSearch(this.value)"
+            autocomplete="off" />
+          <button class="search-clear" id="search-clear" onclick="clearSearch()" title="Clear">✕</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Sort Distributors By</div>
+        <select class="filter-select" id="dist-sort" onchange="renderDistTable()">
+          <option value="val">Net Value ↓</option>
+          <option value="units">Net Units ↓</option>
+          <option value="sku">SKU Count ↓</option>
+          <option value="return">Return Qty ↓</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- KPI summary strip -->
+    <div class="kpi-strip" id="kpi-strip"></div>
+
+    <!-- Distributor table -->
+    <div class="dist-table-wrap">
+      <div class="dist-table-head">
+        <div>
+          <div class="dist-table-title" id="table-title">All Distributors</div>
+          <div class="dist-table-sub" id="table-sub"></div>
+        </div>
+        <span class="card-badge blue" id="table-badge"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="dist-tbl" id="dist-tbl"></table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="js/sidebar.js"></script>
+<script src="js/distData.js"></script>
+<script src="js/distHierarchy.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/dataEngine.js"></script>
+<script src="js/distEngine.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/loader.js"></script>
+<script>
+document.getElementById('sidebar-mount').innerHTML = getSidebar('distributor');
+
+const H = DIST_HIERARCHY;
+const teams = Object.keys(H).sort((a,b) => teamTotal(b) - teamTotal(a));
+const grandTotal = teams.reduce((s,t) => s + teamTotal(t), 0);
+
+let openDist = null;
+let skuChartVal = null, skuChartUnits = null;
+let searchQuery = '';
+
+const TEAM_ICONS = {
+  'ALPHA 1':'🥇','ALPHA 2':'🥈','ALPHA 3':'🥉','ALPHA 4':'4️⃣',
+  'ASPIRE':'⭐','CHAMPIONS':'🏆','CMB':'🔵','NETRODERM':'🧴',
+  'NEUTRA FOCUS':'🧠','NEUTRO NEPHROLOGY':'🫘','POWER':'⚡'
+};
+
+function teamTotal(t) {
+  return Object.values(H[t]).reduce((s,d) => s + d.tv, 0);
+}
+
+// ── Team dropdown ─────────────────────────────────────────────────────────────
+const sel = document.getElementById('team-select');
+teams.forEach(t => {
+  const pct = (teamTotal(t)/grandTotal*100).toFixed(1);
+  const opt = document.createElement('option');
+  opt.value = t;
+  opt.textContent = `${TEAM_ICONS[t]||'🏷️'} ${t}  (${pct}%)`;
+  sel.appendChild(opt);
+});
+
+// ── Search ────────────────────────────────────────────────────────────────────
+function onSearch(val) {
+  searchQuery = val.trim().toLowerCase();
+  document.getElementById('search-clear').style.display = val ? 'block' : 'none';
+  closeOpenPanel();
+  renderDistTable();
+}
+function clearSearch() {
+  document.getElementById('dist-search').value = '';
+  onSearch('');
+}
+
+// ── Build entry list ──────────────────────────────────────────────────────────
+function getDistEntries() {
+  const teamFilter = document.getElementById('team-select').value;
+  const sortBy     = document.getElementById('dist-sort').value;
+  let entries = [];
+  const teamsToUse = teamFilter === 'ALL' ? teams : [teamFilter];
+  teamsToUse.forEach(t => {
+    Object.entries(H[t]).forEach(([name, d]) => {
+      entries.push({ name, team: t, ...d });
+    });
+  });
+  // Apply search filter
+  if (searchQuery) {
+    entries = entries.filter(e =>
+      e.name.toLowerCase().includes(searchQuery)
+    );
+  }
+  if (sortBy === 'val')    entries.sort((a,b) => b.tv - a.tv);
+  if (sortBy === 'units')  entries.sort((a,b) => b.tu - a.tu);
+  if (sortBy === 'sku')    entries.sort((a,b) => b.sc - a.sc);
+  if (sortBy === 'return') entries.sort((a,b) => b.rq - a.rq);
+  return entries;
+}
+
+// ── KPI strip ─────────────────────────────────────────────────────────────────
+function renderKPIs(entries) {
+  const tv  = entries.reduce((s,d) => s+d.tv, 0);
+  const tu  = entries.reduce((s,d) => s+d.tu, 0);
+  const sq  = entries.reduce((s,d) => s+d.sq, 0);
+  const rq  = entries.reduce((s,d) => s+d.rq, 0);
+  const ret = sq > 0 ? (rq/sq*100).toFixed(1) : '0.0';
+  const teamFilter = document.getElementById('team-select').value;
+  const dc  = teamFilter === 'ALL' ? new Set(entries.map(e=>e.name)).size : entries.length;
+
+  document.getElementById('kpi-strip').innerHTML = `
+    <div class="kpi-strip-card">
+      <div class="kpi-strip-label">Net Value</div>
+      <div class="kpi-strip-val" style="color:#1a56db">${fmtPKR(tv)}</div>
+      <div class="kpi-strip-sub">Total net sales</div>
+    </div>
+    <div class="kpi-strip-card">
+      <div class="kpi-strip-label">Net Units</div>
+      <div class="kpi-strip-val" style="color:#10b981">${fmtNum(tu)}</div>
+      <div class="kpi-strip-sub">After returns</div>
+    </div>
+    <div class="kpi-strip-card">
+      <div class="kpi-strip-label">Sale Qty</div>
+      <div class="kpi-strip-val">${fmtNum(sq)}</div>
+      <div class="kpi-strip-sub">Gross dispatched</div>
+    </div>
+    <div class="kpi-strip-card">
+      <div class="kpi-strip-label">Returns</div>
+      <div class="kpi-strip-val" style="color:${parseFloat(ret)>10?'#ef4444':'#64748b'}">${fmtNum(rq)}</div>
+      <div class="kpi-strip-sub">${ret}% return rate</div>
+    </div>
+    <div class="kpi-strip-card">
+      <div class="kpi-strip-label">Distributors</div>
+      <div class="kpi-strip-val" style="color:#8b5cf6">${dc}</div>
+      <div class="kpi-strip-sub">${teamFilter==='ALL'?'Across all teams':'In this team'}</div>
+    </div>`;
+}
+
+// ── Distributor table ─────────────────────────────────────────────────────────
+function renderDistTable() {
+  closeOpenPanel();
+  const entries    = getDistEntries();
+  const teamFilter = document.getElementById('team-select').value;
+  const maxVal     = Math.max(...entries.map(e => e.tv), 1);
+  const showTeam   = teamFilter === 'ALL';
+
+  document.getElementById('table-title').textContent =
+    teamFilter === 'ALL' ? 'All Distributors' : `${teamFilter} — Distributors`;
+  document.getElementById('table-sub').textContent =
+    searchQuery
+      ? `${entries.length} result${entries.length!==1?'s':''} for "${searchQuery}" · click a row to expand`
+      : `${entries.length} distributor${entries.length!==1?'s':''} · click a row to expand`;
+  document.getElementById('table-badge').textContent = entries.length + ' rows';
+
+  renderKPIs(entries);
+
+  if (entries.length === 0) {
+    document.getElementById('dist-tbl').innerHTML =
+      `<tbody><tr><td colspan="9" class="no-results">🔍 No distributors found for "<strong>${searchQuery}</strong>"</td></tr></tbody>`;
+    return;
+  }
+
+  const colSpan = showTeam ? 9 : 8;
+  const thead = `
+    <thead><tr>
+      <th style="width:36px">#</th>
+      <th>Distributor</th>
+      ${showTeam ? '<th>Team</th>' : ''}
+      <th class="text-right">Net Value</th>
+      <th class="text-right">Net Units</th>
+      <th class="text-right">Sale Qty</th>
+      <th class="text-right">Returns</th>
+      <th style="min-width:130px">Value Bar</th>
+      <th style="width:40px"></th>
+    </tr></thead>`;
+
+  const tbody = entries.map((d, i) => {
+    const col     = BRAND_COLORS[i % BRAND_COLORS.length];
+    const retRate = d.sq > 0 ? (d.rq / d.sq * 100).toFixed(1) : '0.0';
+    const barW    = (d.tv / maxVal * 100).toFixed(1);
+    const share   = grandTotal > 0 ? (d.tv / grandTotal * 100).toFixed(2) : '0.0';
+    const cleanN  = d.name.replace(/\s*\(\d+\)\s*$/, '');
+    // Highlight matched text
+    const displayN = searchQuery
+      ? cleanN.replace(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'),
+          '<mark style="background:#fef08a;border-radius:2px;padding:0 2px">$1</mark>')
+      : cleanN;
+
+    return `
+      <tr id="dist-row-${i}" data-idx="${i}" data-team="${d.team.replace(/"/g,'&quot;')}" data-dist="${d.name.replace(/"/g,'&quot;')}" onclick="toggleDist(this)">
+        <td><span class="rank-num" style="background:${col}20;color:${col}">${i+1}</span></td>
+        <td><div class="dist-row-name">${displayN}</div></td>
+        ${showTeam ? `<td>
+          <span style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;background:${col}15;color:${col}">
+            ${TEAM_ICONS[d.team]||''} ${d.team}
+          </span>
+        </td>` : ''}
+        <td class="text-right text-mono" style="font-weight:700;color:${col}">${fmtPKR(d.tv)}</td>
+        <td class="text-right text-mono">${fmtNum(d.tu)}</td>
+        <td class="text-right text-mono">${fmtNum(d.sq)}</td>
+        <td class="text-right text-mono" style="color:${parseFloat(retRate)>10?'#ef4444':'#64748b'}">
+          ${fmtNum(d.rq)} <span class="ret-rate">(${retRate}%)</span>
+        </td>
+        <td>
+          <div class="bar-cell">
+            <div class="bar-bg" style="min-width:100px">
+              <div class="bar-fill" style="width:${barW}%;background:${col}"></div>
+            </div>
+            <span style="font-size:10px;color:#94a3b8">${share}%</span>
+          </div>
+        </td>
+        <td><button class="expand-btn" id="btn-${i}" title="View detail">+</button></td>
+      </tr>
+      <tr class="sku-expand-row" id="exp-row-${i}">
+        <td class="sku-expand-cell" colspan="${colSpan}">
+          <div class="sku-expand-inner" id="sku-inner-${i}"></div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  document.getElementById('dist-tbl').innerHTML = thead + '<tbody>' + tbody + '</tbody>';
+}
+
+// ── Toggle row ────────────────────────────────────────────────────────────────
+function closeOpenPanel() {
+  if (openDist !== null) {
+    const prevExp = document.getElementById(`exp-row-${openDist}`);
+    const prevBtn = document.getElementById(`btn-${openDist}`);
+    const prevRow = document.getElementById(`dist-row-${openDist}`);
+    if (prevExp) prevExp.classList.remove('open');
+    if (prevBtn) { prevBtn.classList.remove('open'); prevBtn.textContent = '+'; }
+    if (prevRow) prevRow.classList.remove('active');
+    if (skuChartVal)   { skuChartVal.destroy();   skuChartVal   = null; }
+    if (skuChartUnits) { skuChartUnits.destroy();  skuChartUnits = null; }
+    openDist = null;
+  }
+}
+
+function toggleDist(rowEl) {
+  const idx      = parseInt(rowEl.dataset.idx);
+  const team     = rowEl.dataset.team;
+  const distName = rowEl.dataset.dist;
+  if (openDist === idx) { closeOpenPanel(); return; }
+  closeOpenPanel();
+
+  openDist = idx;
+  document.getElementById(`dist-row-${idx}`).classList.add('active');
+  const btn = document.getElementById(`btn-${idx}`);
+  btn.classList.add('open');
+  btn.textContent = '−';
+  document.getElementById(`exp-row-${idx}`).classList.add('open');
+
+  buildDetailPanel(idx, team, distName);
+  setTimeout(() => document.getElementById(`exp-row-${idx}`)
+    .scrollIntoView({ behavior:'smooth', block:'nearest' }), 80);
+}
+
+// ── Full detail panel ─────────────────────────────────────────────────────────
+function buildDetailPanel(idx, team, distName) {
+  const dist   = H[team][distName];
+  const allSKUs = dist.skus;
+  const retRate = dist.sq > 0 ? (dist.rq / dist.sq * 100).toFixed(1) : '0.0';
+  const netLoss = dist.sq > 0 ? dist.rq * (dist.tv / dist.tu || 0) : 0; // approx return value
+  const grossV  = allSKUs.reduce((s,s2)=>s+s2.gv, 0);
+  const totalDisc = allSKUs.reduce((s,s2)=>s+s2.d, 0);
+  const cleanN  = distName.replace(/\s*\(\d+\)\s*$/, '');
+  const inner   = document.getElementById(`sku-inner-${idx}`);
+
+  // Compute top brand (SKU with highest value)
+  const topSKU  = allSKUs[0] || {};
+  const distCode = distName.match(/\((\d+)\)/)?.[1] || '—';
+
+  inner.innerHTML = `
+    <!-- Header banner -->
+    <div class="sku-expand-header">
+      <div style="flex:1">
+        <h4>${cleanN}</h4>
+        <p>${TEAM_ICONS[team]||''} ${team} · Code: ${distCode} · ${allSKUs.length} Products</p>
+      </div>
+      <div class="sku-stat-row">
+        <div class="sku-stat">
+          <div class="sku-stat-val">${fmtPKR(dist.tv)}</div>
+          <div class="sku-stat-label">Net Value</div>
+        </div>
+        <div class="sku-stat">
+          <div class="sku-stat-val">${fmtNum(dist.tu)}</div>
+          <div class="sku-stat-label">Net Units</div>
+        </div>
+        <div class="sku-stat">
+          <div class="sku-stat-val">${fmtNum(dist.sq)}</div>
+          <div class="sku-stat-label">Sale Qty</div>
+        </div>
+        <div class="sku-stat">
+          <div class="sku-stat-val" style="color:${parseFloat(retRate)>10?'#fca5a5':'#86efac'}">${retRate}%</div>
+          <div class="sku-stat-label">Return Rate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail KPI strip -->
+    <div class="detail-kpi-grid">
+      <div class="detail-kpi">
+        <div class="detail-kpi-label">Gross Value</div>
+        <div class="detail-kpi-val">${fmtPKR(grossV)}</div>
+        <div class="detail-kpi-sub">Before discount &amp; returns</div>
+      </div>
+      <div class="detail-kpi">
+        <div class="detail-kpi-label">Total Discount</div>
+        <div class="detail-kpi-val" style="color:#f59e0b">${fmtPKR(totalDisc)}</div>
+        <div class="detail-kpi-sub">${grossV>0?(totalDisc/grossV*100).toFixed(1):0}% of gross</div>
+      </div>
+      <div class="detail-kpi">
+        <div class="detail-kpi-label">Net Value</div>
+        <div class="detail-kpi-val" style="color:#1a56db">${fmtPKR(dist.tv)}</div>
+        <div class="detail-kpi-sub">After discount &amp; returns</div>
+      </div>
+      <div class="detail-kpi">
+        <div class="detail-kpi-label">Return Units</div>
+        <div class="detail-kpi-val" style="color:#ef4444">${fmtNum(dist.rq)}</div>
+        <div class="detail-kpi-sub">${retRate}% of sale qty</div>
+      </div>
+      <div class="detail-kpi">
+        <div class="detail-kpi-label">Top Product</div>
+        <div class="detail-kpi-val" style="font-size:12px;line-height:1.3">${topSKU.n ? (topSKU.n.length>24?topSKU.n.substring(0,24)+'…':topSKU.n) : '—'}</div>
+        <div class="detail-kpi-sub">${topSKU.v ? fmtPKR(topSKU.v) : ''}</div>
+      </div>
+      <div class="detail-kpi">
+        <div class="detail-kpi-label">Total SKUs</div>
+        <div class="detail-kpi-val" style="color:#8b5cf6">${allSKUs.length}</div>
+        <div class="detail-kpi-sub">Unique products</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="sku-charts-row">
+      <div class="sku-chart-box">
+        <div class="sku-chart-title">Top 10 Products – Net Value (PKR)</div>
+        <div style="height:280px"><canvas id="sku-cv-${idx}"></canvas></div>
+      </div>
+      <div class="sku-chart-box">
+        <div class="sku-chart-title">Sale Qty vs Return Qty – Top 10 Products</div>
+        <div style="height:280px"><canvas id="sku-cu-${idx}"></canvas></div>
+      </div>
+    </div>
+
+    <!-- SKU search bar -->
+    <div class="sku-search-bar">
+      <div class="sku-search-wrap">
+        <span class="sku-search-icon">🔍</span>
+        <input type="text" class="sku-search-input" id="sku-search-${idx}"
+          placeholder="Search product name…"
+          oninput="filterSKUTable(${idx})"
+          autocomplete="off" />
+      </div>
+      <span class="sku-count-badge" id="sku-count-${idx}">${allSKUs.length} products</span>
+    </div>
+
+    <!-- SKU table -->
+    <div style="padding:0 0 4px;overflow-x:auto">
+      <table class="sku-tbl">
+        <thead><tr>
+          <th style="width:32px">#</th>
+          <th>Product Name (SKU)</th>
+          <th class="text-right">Gross Value</th>
+          <th class="text-right">Discount</th>
+          <th class="text-right">Net Value</th>
+          <th class="text-right">Net Units</th>
+          <th class="text-right">Sale Qty</th>
+          <th class="text-right">Return Qty</th>
+          <th style="min-width:120px">Net Value Share</th>
+        </tr></thead>
+        <tbody id="sku-tbody-${idx}">${renderSKURows(allSKUs, dist.tv)}</tbody>
+      </table>
+    </div>`;
+
+  // ── Charts ──
+  const top10  = allSKUs.slice(0, 10);
+  const labels = top10.map(s => s.n.length > 20 ? s.n.substring(0,20)+'…' : s.n);
+  const colors = top10.map((_,i) => BRAND_COLORS[i % BRAND_COLORS.length]);
+
+  skuChartVal = new Chart(document.getElementById(`sku-cv-${idx}`), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets:[{ data:top10.map(s=>s.v), backgroundColor:colors, borderRadius:5, borderSkipped:false }]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ tooltip:{callbacks:{label:ctx=>' '+fmtPKR(ctx.raw)}} },
+      scales:{
+        x:{grid:{color:'#f1f5f9'}, ticks:{callback:v=>Math.round(v).toLocaleString('en-PK'),font:{size:10}}},
+        y:{grid:{display:false}, ticks:{font:{size:10}}}
+      }
+    }
+  });
+
+  skuChartUnits = new Chart(document.getElementById(`sku-cu-${idx}`), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets:[
+        { label:'Sale Qty',   data:top10.map(s=>s.sq), backgroundColor:'#1a56db', borderRadius:4, borderSkipped:false },
+        { label:'Return Qty', data:top10.map(s=>s.rq), backgroundColor:'#ef4444', borderRadius:4, borderSkipped:false }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ display:true, position:'top', labels:{font:{size:11},color:'#475569',boxWidth:12} },
+        tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmtNum(ctx.raw)}}
+      },
+      scales:{
+        x:{grid:{display:false}, ticks:{font:{size:10}}},
+        y:{grid:{color:'#f1f5f9'}, ticks:{callback:v=>Math.round(v).toLocaleString('en-PK'),font:{size:10}}}
+      }
+    }
+  });
+}
+
+// ── Render SKU table rows ─────────────────────────────────────────────────────
+function renderSKURows(skus, distTotal) {
+  const maxV = skus.length ? skus[0].v : 1;
+  return skus.map((s, i) => {
+    const col   = BRAND_COLORS[i % BRAND_COLORS.length];
+    const rr    = s.sq > 0 ? (s.rq / s.sq * 100).toFixed(1) : '0.0';
+    const share = distTotal > 0 ? (s.v / distTotal * 100).toFixed(1) : '0.0';
+    return `
+    <tr data-sku="${s.n.toLowerCase()}">
+      <td><span class="rank-num" style="background:${col}20;color:${col};font-size:10px;width:20px;height:20px">${i+1}</span></td>
+      <td style="font-weight:600;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${s.n}">${s.n}</td>
+      <td class="text-right text-mono" style="color:#64748b">${fmtPKR(s.gv)}</td>
+      <td class="text-right text-mono" style="color:#f59e0b">-${fmtPKR(s.d)}</td>
+      <td class="text-right text-mono" style="font-weight:700;color:${col}">${fmtPKR(s.v)}</td>
+      <td class="text-right text-mono">${fmtNum(s.u)}</td>
+      <td class="text-right text-mono">${fmtNum(s.sq)}</td>
+      <td class="text-right text-mono" style="color:${parseFloat(rr)>10?'#ef4444':'#64748b'}">
+        ${fmtNum(s.rq)} <span style="font-size:10px">(${rr}%)</span>
+      </td>
+      <td>
+        <div class="bar-cell">
+          <div class="bar-bg" style="min-width:80px">
+            <div class="bar-fill" style="width:${maxV>0?(s.v/maxV*100).toFixed(1):0}%;background:${col}"></div>
+          </div>
+          <span style="font-size:10px;color:#94a3b8">${share}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── SKU search inside panel ───────────────────────────────────────────────────
+function filterSKUTable(idx) {
+  const q    = document.getElementById(`sku-search-${idx}`).value.trim().toLowerCase();
+  const rows = document.querySelectorAll(`#sku-tbody-${idx} tr[data-sku]`);
+  let visible = 0;
+  rows.forEach(row => {
+    const match = !q || row.dataset.sku.includes(q);
+    row.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById(`sku-count-${idx}`).textContent =
+    q ? `${visible} of ${rows.length} products` : `${rows.length} products`;
+}
+
+// ── On filter changes ─────────────────────────────────────────────────────────
+function onTeamChange() { closeOpenPanel(); renderDistTable(); }
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderDistTable();
+</script>
+</body>
+</html>

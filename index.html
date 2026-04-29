@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaDash – Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div id="sidebar-mount"></div>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">Executive Dashboard</div>
+      <div class="topbar-sub">Jan – Dec 2026 · All Zones</div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge-pill">📅 2026 Full Year</span>
+      <span class="badge-pill">🇵🇰 PKR</span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page-header">
+      <h2>Company Overview</h2>
+      <p>Pharmaceutical sales performance across all zones, regions, and product lines.</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <!-- Charts Row 1 -->
+    <div class="chart-grid chart-grid-3" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Monthly Revenue Trend</div>
+            <div class="card-sub">Total sale value by month (PKR)</div>
+          </div>
+          <span class="card-badge blue">2026</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-monthly" height="220"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Sales by Zone</div>
+            <div class="card-sub">Revenue distribution</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-zone-donut" height="180"></canvas></div>
+        <div class="legend" id="zone-legend" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="chart-grid chart-grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Top 10 Brands by Revenue</div>
+            <div class="card-sub">Total sale value (PKR)</div>
+          </div>
+          <span class="card-badge green">Top 10</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-brands" height="260"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Top 10 Regions</div>
+            <div class="card-sub">Revenue contribution</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table" id="region-table"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/sidebar.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/dataEngine.js"></script>
+<script src="js/distEngine.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/loader.js"></script>
+<script>
+document.getElementById('sidebar-mount').innerHTML = getSidebar('dashboard');
+
+const D = PHARMA_DATA;
+
+// KPI Cards
+const kpis = [
+  { label: 'Total Revenue', value: fmtPKR(D.summary.totalSaleValue), sub: 'All zones combined', icon: '💰', color: 'blue' },
+  { label: 'Total Units Sold', value: fmtNum(D.summary.totalUnits), sub: 'All products', icon: '📦', color: 'green' },
+  { label: 'Transactions', value: fmtNum(D.summary.totalTransactions), sub: 'Invoices processed', icon: '🧾', color: 'orange' },
+  { label: 'Products', value: D.summary.totalProducts, sub: 'Unique SKUs', icon: '💊', color: 'purple' },
+  { label: 'Regions', value: D.summary.totalRegions, sub: 'Active regions', icon: '🗺️', color: 'cyan' },
+  { label: 'Sales Reps', value: D.summary.totalReps, sub: 'Active reps', icon: '👤', color: 'blue' },
+  { label: 'Brands', value: D.summary.totalBrands, sub: 'Active brands', icon: '🏷️', color: 'green' },
+  { label: 'Distributors', value: D.summary.totalDistributors, sub: 'Distribution network', icon: '🚚', color: 'orange' },
+];
+
+document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+  <div class="kpi-card ${k.color}">
+    <div class="kpi-icon">${k.icon}</div>
+    <div class="kpi-label">${k.label}</div>
+    <div class="kpi-value">${k.value}</div>
+    <div class="kpi-sub">${k.sub}</div>
+  </div>`).join('');
+
+// Monthly chart
+const months = D.monthly.map(m => MONTH_LABELS[parseInt(m.Month.split('-')[1]) - 1]);
+const monthlyVals = D.monthly.map(m => m.SaleValue);
+new Chart(document.getElementById('chart-monthly'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [{
+      data: monthlyVals,
+      backgroundColor: monthlyVals.map((v,i) => i === monthlyVals.indexOf(Math.max(...monthlyVals)) ? '#1a56db' : '#bfdbfe'),
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      tooltip: { callbacks: { label: ctx => ' ' + fmtPKR(ctx.raw) } }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: {
+        grid: { color: '#f1f5f9' },
+        ticks: { callback: v => 'PKR ' + Math.round(v).toLocaleString('en-PK') }
+      }
+    }
+  }
+});
+
+// Zone donut
+const zones = D.zones;
+const zoneColors = ZONE_COLORS;
+new Chart(document.getElementById('chart-zone-donut'), {
+  type: 'doughnut',
+  data: {
+    labels: zones.map(z => z.ZoneName),
+    datasets: [{
+      data: zones.map(z => z.SaleValue),
+      backgroundColor: zoneColors,
+      borderWidth: 2,
+      borderColor: '#fff',
+      hoverOffset: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ' ' + fmtPKR(ctx.raw) + ' (' + (ctx.raw / D.summary.totalSaleValue * 100).toFixed(1) + '%)' } }
+    }
+  }
+});
+
+document.getElementById('zone-legend').innerHTML = zones.map((z, i) => `
+  <div class="legend-item">
+    <div class="legend-dot" style="background:${zoneColors[i]}"></div>
+    <span>${z.ZoneName}</span>
+  </div>`).join('');
+
+// Brands bar chart
+const brands = D.brands;
+new Chart(document.getElementById('chart-brands'), {
+  type: 'bar',
+  data: {
+    labels: brands.map(b => b.BrandName),
+    datasets: [{
+      data: brands.map(b => b.SaleValue),
+      backgroundColor: BRAND_COLORS,
+      borderRadius: 5,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { tooltip: { callbacks: { label: ctx => ' ' + fmtPKR(ctx.raw) } } },
+    scales: {
+      x: { grid: { color: '#f1f5f9' }, ticks: { callback: v => Math.round(v).toLocaleString('en-PK') } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Region table
+const maxReg = Math.max(...D.regions.map(r => r.SaleValue));
+document.getElementById('region-table').innerHTML = `
+  <thead><tr>
+    <th>#</th><th>Region</th><th class="text-right">Revenue</th><th>Share</th>
+  </tr></thead>
+  <tbody>${D.regions.map((r, i) => `
+    <tr>
+      <td><span class="rank-num">${i+1}</span></td>
+      <td class="text-bold">${r.RegionName}</td>
+      <td class="text-right text-mono">${fmtPKR(r.SaleValue)}</td>
+      <td>
+        <div class="bar-cell">
+          <div class="bar-bg" style="min-width:80px">
+            <div class="bar-fill" style="width:${(r.SaleValue/maxReg*100).toFixed(1)}%"></div>
+          </div>
+          <span style="font-size:11px;color:#64748b">${(r.SaleValue/D.summary.totalSaleValue*100).toFixed(1)}%</span>
+        </div>
+      </td>
+    </tr>`).join('')}
+  </tbody>`;
+</script>
+</body>
+</html>

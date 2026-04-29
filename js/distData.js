@@ -1,0 +1,61 @@
+var DIST_DATA = {
+  "summary": {
+    "totalNetValue": 217826875.11,
+    "totalGrossValue": 242757358.05,
+    "totalNetUnits": 787126.0,
+    "totalSaleQty": 862698.0,
+    "totalReturnQty": 75572.0,
+    "totalDiscount": 9792322.08,
+    "totalBonusValue": 1001520.53,
+    "totalDistributors": 75,
+    "totalSKUs": 245,
+    "totalTeams": 11
+  },
+  "distributors": [
+    {"DistName":"DECENT DISTRIBUTOR LAHORE (42181)","NetValue":23527188.58,"NetUnits":72739.0,"SaleQty":76751.0,"ReturnQty":4012.0,"SKUCount":157},
+    {"DistName":"NIMRA PHARMA RAWALPINDI (51181)","NetValue":15418767.36,"NetUnits":50020.0,"SaleQty":54995.0,"ReturnQty":4975.0,"SKUCount":90},
+    {"DistName":"CITY CHANNEL KARACHI (21181)","NetValue":13692387.39,"NetUnits":44298.0,"SaleQty":52909.0,"ReturnQty":8611.0,"SKUCount":97},
+    {"DistName":"NAEEL-U-SHIFA SARGODHA (48181)","NetValue":11403103.42,"NetUnits":37976.0,"SaleQty":40724.0,"ReturnQty":2748.0,"SKUCount":63},
+    {"DistName":"SAMEEL PHARMACEUTICALS FAISALABAD (41182)","NetValue":10110419.43,"NetUnits":35701.0,"SaleQty":45199.0,"ReturnQty":9498.0,"SKUCount":88},
+    {"DistName":"DRUG LINK PESHAWAR (91181)","NetValue":7563454.95,"NetUnits":33043.0,"SaleQty":34884.0,"ReturnQty":1841.0,"SKUCount":108},
+    {"DistName":"SAJJAD ENTERPRISES BANNU (928181)","NetValue":7453793.66,"NetUnits":32039.0,"SaleQty":32423.0,"ReturnQty":384.0,"SKUCount":69},
+    {"DistName":"IQBAL BROTHERS GUJRANWALA (43182)","NetValue":7170388.45,"NetUnits":25365.0,"SaleQty":27978.0,"ReturnQty":2613.0,"SKUCount":83},
+    {"DistName":"ABDULLAH BROTHERS KARACHI (21182)","NetValue":7141842.82,"NetUnits":23939.0,"SaleQty":29713.0,"ReturnQty":5774.0,"SKUCount":59},
+    {"DistName":"FAWAD MEDICINE COMPANY MARDAN (937181)","NetValue":4719483.4,"NetUnits":21412.0,"SaleQty":22401.0,"ReturnQty":989.0,"SKUCount":94},
+    {"DistName":"EVERGREEN ENTERPRISES DERA ISMAIL KHAN (966181)","NetValue":4331850.83,"NetUnits":18039.0,"SaleQty":19229.0,"ReturnQty":1190.0,"SKUCount":66},
+    {"DistName":"IQBAL BROTHERS SIALKOT (52181)","NetValue":4306523.9,"NetUnits":15724.0,"SaleQty":16680.0,"ReturnQty":956.0,"SKUCount":118},
+    {"DistName":"UNITED DISTRIBUTED SAHIWAL (404181)","NetValue":4198057.63,"NetUnits":15541.0,"SaleQty":16222.0,"ReturnQty":681.0,"SKUCount":64},
+    {"DistName":"SK PHARMA MULTAN (61182)","NetValue":3904799.89,"NetUnits":13734.0,"SaleQty":14999.0,"ReturnQty":1265.0,"SKUCount":60},
+    {"DistName":"HIRA TRADERS SWAT (946281)","NetValue":3901007.89,"NetUnits":15602.0,"SaleQty":16567.0,"ReturnQty":965.0,"SKUCount":97}
+  ],
+  "skus": [
+    {"SKUName":"INDROP D INJ 1'S","NetValue":113899463.65,"NetUnits":428113.0,"SaleQty":454497.0,"ReturnQty":26384.0,"GrossValue":120918926.85,"Discount":4822878.39},
+    {"SKUName":"SG INDROP D SOFT CAP 200000 1'S","NetValue":40302877.5,"NetUnits":105367.0,"SaleQty":124464.0,"ReturnQty":19097.0,"GrossValue":47607480.0,"Discount":2020513.55},
+    {"SKUName":"PETRA (ESOME) CAP 40 MG 14'S","NetValue":10055976.0,"NetUnits":73941.0,"SaleQty":78112.0,"ReturnQty":4171.0,"GrossValue":10623232.0,"Discount":277380.08},
+    {"SKUName":"INDROP D S.G CAP 5000 IU 30'S","NetValue":7062274.3,"NetUnits":9242.0,"SaleQty":10379.0,"ReturnQty":1137.0,"GrossValue":7931112.85,"Discount":362909.7},
+    {"SKUName":"SUPPLEMENT-M SMALL 1'S","NetValue":2554097.0,"NetUnits":3302.0,"SaleQty":3639.0,"ReturnQty":337.0,"GrossValue":2814766.5,"Discount":74536.09},
+    {"SKUName":"NEUPRED SYP 60 ML 1'S","NetValue":2262326.0,"NetUnits":12098.0,"SaleQty":13558.0,"ReturnQty":1460.0,"GrossValue":2535346.0,"Discount":15630.99},
+    {"SKUName":"PETRA (ESOM) CAP 20 MG 14'S","NetValue":2109003.0,"NetUnits":19086.0,"SaleQty":20757.0,"ReturnQty":1671.0,"GrossValue":2293648.5,"Discount":64244.35},
+    {"SKUName":"NEUPRED SYP 120 ML 1'S","NetValue":2061488.0,"NetUnits":7579.0,"SaleQty":8514.0,"ReturnQty":935.0,"GrossValue":2315808.0,"Discount":6156.26},
+    {"SKUName":"SG INDROP D S.C 10000 IU 30'S","NetValue":1705325.44,"NetUnits":2492.0,"SaleQty":2837.0,"ReturnQty":345.0,"GrossValue":1941415.84,"Discount":69043.26},
+    {"SKUName":"OSSPRO TABLET 30'S","NetValue":1677507.3,"NetUnits":4086.0,"SaleQty":4761.0,"ReturnQty":675.0,"GrossValue":1954628.55,"Discount":61388.12},
+    {"SKUName":"ETHERN CAP (FOCUS) NUTRA","NetValue":1293516.0,"NetUnits":609.0,"SaleQty":805.0,"ReturnQty":196.0,"GrossValue":1709820.0,"Discount":28027.32},
+    {"SKUName":"NEULETROZ TAB 2.5 MG 10'S","NetValue":1246100.0,"NetUnits":1466.0,"SaleQty":1769.0,"ReturnQty":303.0,"GrossValue":1503650.0,"Discount":66342.23},
+    {"SKUName":"OSSPRO SUSP 120 ML 1'S","NetValue":1224333.2,"NetUnits":3592.0,"SaleQty":4062.0,"ReturnQty":470.0,"GrossValue":1384532.7,"Discount":33524.81},
+    {"SKUName":"MAXFYL SYRUP 1'S","NetValue":1195450.69,"NetUnits":10667.0,"SaleQty":11447.0,"ReturnQty":780.0,"GrossValue":1282865.29,"Discount":68640.61},
+    {"SKUName":"NUFYLIN SYP 120 ML","NetValue":1144780.0,"NetUnits":7696.0,"SaleQty":8390.0,"ReturnQty":694.0,"GrossValue":1248012.5,"Discount":1380.74}
+  ],
+  "teams": [
+    {"TeamName":"ALPHA 1","NetValue":126677112.9,"NetUnits":478798.0,"SaleQty":512203.0,"ReturnQty":33405.0,"GrossValue":135761036.05,"Discount":5166235.5},
+    {"TeamName":"ALPHA 2","NetValue":58723160.19,"NetUnits":218574.0,"SaleQty":247134.0,"ReturnQty":28560.0,"GrossValue":68121066.84,"Discount":2701891.52},
+    {"TeamName":"ALPHA 3","NetValue":17662192.45,"NetUnits":51857.0,"SaleQty":58521.0,"ReturnQty":6664.0,"GrossValue":20124769.94,"Discount":689668.77},
+    {"TeamName":"ALPHA 4","NetValue":4129235.08,"NetUnits":11704.0,"SaleQty":13378.0,"ReturnQty":1674.0,"GrossValue":4821054.24,"Discount":172966.7},
+    {"TeamName":"NETRODERM","NetValue":3834853.38,"NetUnits":8167.0,"SaleQty":9911.0,"ReturnQty":1744.0,"GrossValue":4812264.67,"Discount":374113.44},
+    {"TeamName":"CHAMPIONS","NetValue":2471060.33,"NetUnits":7102.0,"SaleQty":7737.0,"ReturnQty":635.0,"GrossValue":2738462.58,"Discount":38673.25},
+    {"TeamName":"NEUTRA FOCUS","NetValue":1720751.79,"NetUnits":1816.0,"SaleQty":2735.0,"ReturnQty":919.0,"GrossValue":2821484.99,"Discount":394252.37},
+    {"TeamName":"POWER","NetValue":1023448.15,"NetUnits":4472.0,"SaleQty":5333.0,"ReturnQty":861.0,"GrossValue":1262882.18,"Discount":58521.11},
+    {"TeamName":"CMB","NetValue":848385.39,"NetUnits":3436.0,"SaleQty":4295.0,"ReturnQty":859.0,"GrossValue":1279814.06,"Discount":60336.47},
+    {"TeamName":"NEUTRO NEPHROLOGY","NetValue":702357.45,"NetUnits":974.0,"SaleQty":1195.0,"ReturnQty":221.0,"GrossValue":975874.5,"Discount":135118.47},
+    {"TeamName":"ASPIRE","NetValue":34318.0,"NetUnits":226.0,"SaleQty":256.0,"ReturnQty":30.0,"GrossValue":38648.0,"Discount":544.48}
+  ]
+};

@@ -1,0 +1,55 @@
+USE `neutro_dashboard`;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `brickwise_sales`;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE `brickwise_sales` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `upload_id` BIGINT UNSIGNED NOT NULL,
+  `ZoneName` VARCHAR(120) NOT NULL DEFAULT '',
+  `RegionName` VARCHAR(120) NOT NULL DEFAULT '',
+  `DistributorCode` VARCHAR(120) NOT NULL DEFAULT '',
+  `DistributorName` VARCHAR(255) NOT NULL DEFAULT '',
+  `TerritoryCode` VARCHAR(120) NOT NULL DEFAULT '',
+  `RepCode` VARCHAR(120) NOT NULL DEFAULT '',
+  `RepName` VARCHAR(255) NOT NULL DEFAULT '',
+  `BrickCode` VARCHAR(120) NOT NULL DEFAULT '',
+  `BrickReferenceName` VARCHAR(255) NOT NULL DEFAULT '',
+  `InvoiceNumber` VARCHAR(120) NOT NULL DEFAULT '',
+  `BatchNumber` VARCHAR(120) NOT NULL DEFAULT '',
+  `CustomerCode` VARCHAR(120) NOT NULL DEFAULT '',
+  `ChemistName` VARCHAR(255) NOT NULL DEFAULT '',
+  `ChemistType` VARCHAR(120) NOT NULL DEFAULT '',
+  `TeamId` VARCHAR(120) NOT NULL DEFAULT '',
+  `TeamName` VARCHAR(255) NOT NULL DEFAULT '',
+  `ProductReferenceId` VARCHAR(120) NOT NULL DEFAULT '',
+  `ProductName` VARCHAR(255) NOT NULL DEFAULT '',
+  `ASMName` VARCHAR(255) NOT NULL DEFAULT '',
+  `ASMID` VARCHAR(120) NOT NULL DEFAULT '',
+  `ASMTCode` VARCHAR(120) NOT NULL DEFAULT '',
+  `HOSID` VARCHAR(120) NOT NULL DEFAULT '',
+  `HOSName` VARCHAR(255) NOT NULL DEFAULT '',
+  `HOSTCode` VARCHAR(120) NOT NULL DEFAULT '',
+  `BrandName` VARCHAR(255) NOT NULL DEFAULT '',
+  `TranscationDate` VARCHAR(64) NOT NULL DEFAULT '',
+  `TradePrice` DECIMAL(18,4) NOT NULL DEFAULT 0.0000,
+  `Bonus` DECIMAL(18,4) NOT NULL DEFAULT 0.0000,
+  `SaleUnits` DECIMAL(18,4) NOT NULL DEFAULT 0.0000,
+  `SaleType` VARCHAR(40) NOT NULL DEFAULT '',
+  `Discount` DECIMAL(18,4) NOT NULL DEFAULT 0.0000,
+  `SaleValue` DECIMAL(18,4) NOT NULL DEFAULT 0.0000,
+  `NetSale` DECIMAL(18,4) NOT NULL DEFAULT 0.0000,
+  `ReturnUnits` DECIMAL(18,4) NOT NULL DEFAULT 0.0000,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_upload_id` (`upload_id`),
+  KEY `idx_ZoneName` (`ZoneName`),
+  KEY `idx_RegionName` (`RegionName`),
+  KEY `idx_RepName` (`RepName`),
+  KEY `idx_BrandName` (`BrandName`),
+  CONSTRAINT `fk_brickwise_sales_upload`
+    FOREIGN KEY (`upload_id`) REFERENCES `brickwise_uploads` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
